@@ -30,9 +30,8 @@ void loop() {
   sortiePWM = constrain(sortiePWM, 0, 255);
   analogWrite(pinPWM, sortiePWM);
 
-  Serial.print(masse, 1);
-  Serial.print(F(" g  PWM="));
-  Serial.println(sortiePWM);
+  Serial.println(masse, 1);
+ 
 
   delay(20);
 }
