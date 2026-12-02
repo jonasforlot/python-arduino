@@ -3,36 +3,36 @@
 #include "HX711.h"
 
 HX711 capteur;
-int DAT = 3;
-int CLK = 2;
+const int DAT = 3;
+const int CLK = 2;
 
-long valeur;
-float valeur2;
+const float FACTEUR = 451.4;     // <-- remplacer par la valeur trouvée à l'étalonnage
+const float MASSE_MAX = 5000.0;   // grammes correspondant à PWM = 255 (pleine échelle)
 
-int pinPWM = 9;  // Pin PWM vers filtre RC puis A0 de l’autre Arduino
+const int pinPWM = 9;             // PWM vers filtre RC puis A0 de l'autre Arduino
+
+float masse;                      // en grammes
 
 void setup() {
-  capteur.begin(DAT, CLK);
   Serial.begin(9600);
-  capteur.tare();
-  delay(1000);
+  capteur.begin(DAT, CLK);
+  capteur.set_scale(FACTEUR);
+
+  delay(1000);                    // laisser le montage se stabiliser
+  capteur.tare(20);               // zéro automatique à l'allumage (ne rien toucher !)
 }
 
 void loop() {
-  valeur = capteur.get_value();
-  valeur2 = 0.00234 * valeur - 0.328;   // ta conversion en grammes
+  masse = capteur.get_units(3);   // grammes, zéro et facteur déjà appliqués
 
-  // Conversion -5000…5000 g -> PWM 0…255
-  int sortiePWM = map(valeur2, -5000, 0, 255, 0);
+  // Conversion 0…MASSE_MAX g -> PWM 0…255
+  int sortiePWM = (int)(masse * 255.0 / MASSE_MAX + 0.5);   // arrondi
   sortiePWM = constrain(sortiePWM, 0, 255);
+  analogWrite(pinPWM, sortiePWM);
 
-  analogWrite(pinPWM, sortiePWM); // PWM vers filtre RC
-
-  // debug
-  Serial.println(valeur2);
-    Serial.println(sortiePWM);
-
-  
+  Serial.print(masse, 1);
+  Serial.print(F(" g  PWM="));
+  Serial.println(sortiePWM);
 
   delay(20);
 }
