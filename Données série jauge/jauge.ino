@@ -1,4 +1,3 @@
-// En sortie filtre passe bas R = 47 kOhms, C = 10 microF
 
 #include "HX711.h"
 
