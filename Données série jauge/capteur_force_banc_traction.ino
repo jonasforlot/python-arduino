@@ -31,7 +31,8 @@ void loop() {
   analogWrite(pinPWM, sortiePWM);
 
   Serial.println(masse, 1);
- 
+//  Serial.print(F(" g  PWM="));
+//  Serial.println(sortiePWM);
 
   delay(20);
 }
