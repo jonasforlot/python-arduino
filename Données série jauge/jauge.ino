@@ -1,23 +1,37 @@
+// En sortie filtre passe bas R = 47 kOhms, C = 10 microF
+
 #include "HX711.h"
- HX711 capteur;
- int DAT = 3;
- int CLK = 2;
- long valeur;
- float valeur2;
- void setup() {
-//  pinMode(8,OUTPUT);
- //  digitalWrite(8,HIGH); // si on veut créer une alimentation 5V sur la broche 8 de la carte Arduino, pour la broche VDD de l'amplificateur
-   capteur.begin(DAT, CLK);
-   Serial.begin(9600);
-   capteur.tare();
-   delay(1000);
- }
- void loop() {
-   valeur = capteur.get_value();
-   valeur2 = 0.00234*valeur -0.328 ;
-//   Serial.print("Valeur mesurée (avec tare) : ");
-//   Serial.print(valeur);
-//   Serial.println ("\t");
-   Serial.println(valeur2);
-   delay(20);
- }
+
+HX711 capteur;
+const int DAT = 3;
+const int CLK = 2;
+
+const float FACTEUR = 451.4;     // <-- remplacer par la valeur trouvée à l'étalonnage
+const float MASSE_MAX = 5000.0;   // grammes correspondant à PWM = 255 (pleine échelle)
+
+const int pinPWM = 9;             // PWM vers filtre RC puis A0 de l'autre Arduino
+
+float masse;                      // en grammes
+
+void setup() {
+  Serial.begin(9600);
+  capteur.begin(DAT, CLK);
+  capteur.set_scale(FACTEUR);
+
+  delay(1000);                    // laisser le montage se stabiliser
+  capteur.tare(20);               // zéro automatique à l'allumage (ne rien toucher !)
+}
+
+void loop() {
+  masse = capteur.get_units(3);   // grammes, zéro et facteur déjà appliqués
+
+  // Conversion 0…MASSE_MAX g -> PWM 0…255
+  int sortiePWM = (int)(masse * 255.0 / MASSE_MAX + 0.5);   // arrondi
+  sortiePWM = constrain(sortiePWM, 0, 255);
+  analogWrite(pinPWM, sortiePWM);
+
+  Serial.println(masse, 1);
+ 
+
+  delay(20);
+}
