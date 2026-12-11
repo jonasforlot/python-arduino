@@ -22,7 +22,7 @@
 // ---------- Brochage ----------
 LiquidCrystal lcd(8, 9, 4, 5, 6, 7);
 // Choix du moteur :
-//   MOTEUR_NEMA17 = 1 : NEMA 17 (42BYGHW811)
+//   MOTEUR_NEMA17 = 1 : NEMA 17 (42BYGHW811), ou mieux le NEMA 23 qui va moins peiner pour tendre la corde
 //        DRIVER_A4988 = 1 : driver A4988 / DRV8825 pilotés par STEP/DIR   <- recommandé
 //             DIR -> D2, STEP -> D3. Montage minimal validé : rien sur ENABLE ni sur les broches de micro-pas
 //             (pas entier, 200 pas/tour). Options plus bas : UTILISER_ENABLE et MICROPAS_1_8.
@@ -41,7 +41,7 @@ LiquidCrystal lcd(8, 9, 4, 5, 6, 7);
 const uint8_t PIN_DIR  = 2;
 const uint8_t PIN_STEP = 3;
 const uint8_t PIN_EN   = 11;                        // actif à l'état bas (utilisé si UTILISER_ENABLE = 1)
-const unsigned int FACTEUR_MONTEE = 5;              // quand il faut tendre la corde : pas 3 fois plus lents (= beaucoup plus de couple)
+const unsigned int FACTEUR_MONTEE = 5;              // quand il faut tendre la corde : pas 5 fois plus lents (= beaucoup plus de couple) pour le NEMA 17, mettre à 1 pour le NEMA 23
 #if MICROPAS_1_8
 const float STEPS_TOUR = 1600.0;                    // 200 pas x 8
 const unsigned int DELAI_MAX_US = 2500;             // période d'un pas au départ (lent)...
